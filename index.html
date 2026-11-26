@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Пять эпох Сети</title>
+<meta name="description" content="Лонгрид: история возникновения Интернета и основные этапы его развития">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Manrope:wght@500;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<style>
+/* Layout: sticky five-segment stage bar on top (navigation + reading progress),
+   one centred reading column; each chapter opens with a "stage card" naming who used the network. */
+:root{
+  --paper:#f5f7f4; --card:#ffffff; --ink:#17201d; --muted:#5b6762; --line:#d6ddd8;
+  --teal:#0b7a6f; --teal-soft:#e2f1ee; --amber:#b97c0c; --amber-soft:#fbf0d9; --bad:#b4372b;
+  --head:"Manrope","Segoe UI",Arial,sans-serif;
+  --body:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",Consolas,"Courier New",monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#101614; --card:#18201d; --ink:#e6ece9; --muted:#9db0a8; --line:#2b3632;
+    --teal:#4fc4b5; --teal-soft:#15302b; --amber:#e6b453; --amber-soft:#2f2614; --bad:#ff8a7a; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#101614; --card:#18201d; --ink:#e6ece9; --muted:#9db0a8; --line:#2b3632;
+  --teal:#4fc4b5; --teal-soft:#15302b; --amber:#e6b453; --amber-soft:#2f2614; --bad:#ff8a7a; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.7}
+img{max-width:100%;height:auto;display:block}
+[hidden]{display:none!important}
+a{color:var(--teal);text-underline-offset:3px}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.col{max-width:740px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wide{max-width:1040px}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:30;background:var(--card);border-bottom:1px solid var(--line)}
+.bar-in{display:flex;align-items:center;gap:12px;padding-block:8px}
+.bar-title{font:700 14px var(--head);white-space:nowrap;color:var(--ink);text-decoration:none}
+.stages{display:flex;gap:4px;flex:1;min-width:0}
+.stages a{flex:1;min-width:0;position:relative;display:block;padding:6px 6px 8px;border-radius:4px;text-decoration:none;color:var(--muted);font:600 12px var(--mono);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:var(--paper)}
+.stages a i{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--teal);transition:width .2s}
+.stages a.on{color:var(--ink);background:var(--teal-soft)}
+.tocbtn{font:600 13px var(--head);background:var(--ink);color:var(--paper);border:0;border-radius:4px;padding:8px 12px;cursor:pointer;white-space:nowrap}
+.tocpop{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:100%;margin-top:6px;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.15);padding:14px 18px;width:min(360px,calc(100vw - 32px));max-height:70vh;overflow:auto;font:15px/1.4 var(--head)}
+.tocpop ol,.toc ol{list-style:none;margin:0;padding:0}
+.tocpop li li,.toc li li{padding-left:16px}
+.tocpop a,.toc a{display:block;padding:4px 0;color:var(--ink);text-decoration:none}
+.tocpop a:hover,.toc a:hover{color:var(--teal)}
+.tocpop li li a,.toc li li a{color:var(--muted);font-size:14px}
+
+/* hero */
+header.hero{padding-block:48px 24px}
+.kicker{font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 14px}
+h1{font:800 clamp(2.4rem,7vw,4.6rem)/1 var(--head);letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance}
+.dek{font-size:1.25rem;line-height:1.55;max-width:34em;margin:0 0 24px;color:var(--ink)}
+.byline{display:flex;flex-wrap:wrap;gap:6px 22px;font:14px var(--head);color:var(--muted);margin:0 0 30px}
+.byline b{color:var(--ink);font-weight:700}
+
+/* stage band (figure 1) */
+.band{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.band button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:14px 12px 16px;border-radius:6px;background:var(--card);border:1px solid var(--line);min-width:0}
+.band button:hover,.band button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+.band .yr{font:600 12px var(--mono);color:var(--teal)}
+.band .nm{font:700 15px/1.25 var(--head)}
+.band .who{font:13px/1.35 var(--head);color:var(--muted)}
+.band-detail{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px;font:15px/1.55 var(--head);min-height:76px}
+.band-detail a{font-weight:600}
+
+/* text */
+main section{padding-block:28px 8px}
+.stagecard{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;border-top:3px solid var(--ink);padding-top:14px;margin-bottom:6px}
+.stagecard .no{font:800 clamp(2.2rem,6vw,3.4rem)/1 var(--head);color:var(--teal)}
+.stagecard .meta{font:600 13px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+h2{font:800 clamp(1.6rem,4vw,2.2rem)/1.15 var(--head);margin:6px 0 10px;text-wrap:balance}
+h3{font:700 1.25rem/1.3 var(--head);margin:34px 0 8px;text-wrap:balance}
+p{margin:0 0 18px}
+.listen{display:inline-flex;align-items:center;gap:8px;font:600 13px var(--head);color:var(--teal);background:var(--teal-soft);border:0;border-radius:20px;padding:6px 14px;cursor:pointer;margin:0 0 18px}
+.listen[aria-pressed="true"]{background:var(--teal);color:var(--card)}
+sup.c{font:600 11px var(--mono);line-height:0}
+sup.c a{text-decoration:none}
+ol.tasks{padding-left:22px;margin:0 0 18px}
+.note{border-left:4px solid var(--amber);background:var(--amber-soft);padding:12px 16px;border-radius:0 6px 6px 0;font:16px/1.55 var(--head);margin:22px 0}
+details.aside{border:1px solid var(--line);border-radius:6px;background:var(--card);margin:20px 0;font:16px/1.6 var(--head)}
+details.aside summary{cursor:pointer;padding:12px 16px;font-weight:700}
+details.aside div{padding:0 16px 14px}
+
+.toc{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 22px;font:16px/1.4 var(--head);margin:24px 0}
+.toc h3{margin:0 0 8px;font-size:1rem}
+
+/* figures */
+figure{margin:28px 0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+figcaption{font:14px/1.5 var(--head);color:var(--muted);margin-top:12px}
+figcaption b{color:var(--ink)}
+figure.photo{padding:0;overflow:hidden}
+figure.photo figcaption{padding:0 16px 14px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:8px 12px;font:600 13px var(--head);color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.btn{border:0;border-radius:6px;padding:9px 14px;font:700 13px var(--head);cursor:pointer;background:var(--teal);color:var(--card)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn[disabled]{opacity:.5;cursor:default}
+.status{font:13px/1.45 var(--mono);color:var(--muted);margin-top:10px;min-height:2.9em}
+.status b{color:var(--ink)}
+.status .bad{color:var(--bad)}
+.svgwrap{overflow-x:auto}
+.svgwrap svg{display:block;width:100%;min-width:520px;height:auto}
+svg text{font-family:var(--head)}
+
+/* tcp/ip stack */
+.stack{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px}
+.layers{display:flex;flex-direction:column;gap:6px}
+.layers button{all:unset;cursor:pointer;padding:12px 14px;border-radius:6px;border:1px solid var(--line);background:var(--paper);font:700 15px var(--head);display:flex;justify-content:space-between;gap:8px}
+.layers button span{font:12px var(--mono);color:var(--muted);align-self:center}
+.layers button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:var(--card)}
+.layers button[aria-pressed="true"] span{color:var(--card)}
+.layerinfo{font:15px/1.55 var(--head);background:var(--paper);border-radius:6px;padding:14px 16px}
+.layerinfo h4{margin:0 0 6px;font-size:16px}
+.pkt{display:flex;flex-wrap:wrap;gap:3px;margin-top:14px;min-height:40px;font:600 12px var(--mono)}
+.pkt span{padding:9px 10px;border-radius:4px;color:#fff}
+.pkt .d{background:#5b6762}.pkt .t{background:#0b7a6f}.pkt .i{background:#2d5fa8}.pkt .e{background:#8a5a14}
+@media (max-width:640px){.stack{grid-template-columns:minmax(0,1fr)}.band{grid-template-columns:minmax(0,1fr)}.band button{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.bar-title{display:none}.stages a{text-align:center}.stages .y{display:none}}
+
+/* chart */
+.chart{display:flex;align-items:flex-end;gap:10px;height:240px;padding-top:30px;border-bottom:1px solid var(--muted)}
+.chart button{all:unset;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;cursor:pointer;min-width:0}
+.chart .v{font:700 13px var(--head);margin-bottom:6px;font-variant-numeric:tabular-nums}
+.chart .b{width:72%;background:var(--muted);opacity:.55;border-radius:3px 3px 0 0;transition:height .9s ease}
+.chart button:last-child .b,.chart button[aria-pressed="true"] .b{background:var(--teal);opacity:1}
+.years{display:flex;gap:10px}
+.years span{flex:1;text-align:center;font:12px var(--mono);color:var(--muted);padding-top:6px}
+.chartnote{font:14px/1.5 var(--head);margin-top:10px;min-height:2.6em}
+
+/* punycode */
+.puny{display:grid;gap:10px}
+.puny input{width:100%;font:600 18px var(--mono);padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+.puny output{display:block;font:600 16px var(--mono);padding:10px 12px;border-radius:6px;background:var(--teal-soft);overflow-wrap:anywhere;min-height:46px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:4px 12px;font:13px var(--mono);cursor:pointer}
+
+/* video */
+.video{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:6px;background:#000}
+.video.vert{aspect-ratio:9/16;max-width:300px;margin:0 auto}
+
+/* ordering game */
+.order{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.order li{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);font:15px/1.35 var(--head)}
+.order li span{flex:1;min-width:0}
+.order li em{font:600 12px var(--mono);font-style:normal;color:var(--muted)}
+.order li.ok{border-color:var(--teal);background:var(--teal-soft)}
+.order li.no{border-color:var(--bad)}
+.order button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:4px;width:34px;height:30px;cursor:pointer}
+
+/* links + sources */
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:14px}
+.res div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.res h4{margin:0 0 8px;font:700 13px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--amber)}
+.res ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font:15px/1.4 var(--head)}
+.res li small{display:block;color:var(--muted);font-size:13px}
+ol.src{font:14px/1.5 var(--head);padding-left:24px;overflow-wrap:anywhere}
+ol.src li{margin-bottom:6px}
+ol.src li:target{background:var(--amber-soft)}
+footer{border-top:1px solid var(--line);margin-top:40px;padding-block:20px 48px;font:13px var(--mono);color:var(--muted)}
+.totop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.chart .b{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="bar" id="bar">
+  <div class="col wide bar-in" style="position:relative">
+    <a class="bar-title" href="#top">Пять эпох Сети</a>
+    <nav class="stages" aria-label="Этапы">
+      <a href="#ch1" data-ch="ch1" title="Предпосылки, 1957–1968">1<span class="y"> · 1957</span><i></i></a>
+      <a href="#ch2" data-ch="ch2" title="Экспериментальный этап, 1969–1982">2<span class="y"> · 1969</span><i></i></a>
+      <a href="#ch3" data-ch="ch3" title="Академический этап, 1983–1994">3<span class="y"> · 1983</span><i></i></a>
+      <a href="#ch4" data-ch="ch4" title="Коммерческий этап, 1995–2004">4<span class="y"> · 1995</span><i></i></a>
+      <a href="#ch5" data-ch="ch5" title="Современный этап, с 2005">5<span class="y"> · 2005</span><i></i></a>
+    </nav>
+    <button class="tocbtn" id="tocbtn" type="button" aria-expanded="false" aria-controls="tocpop">Содержание</button>
+    <div class="tocpop" id="tocpop" hidden></div>
+  </div>
+</div>
+
+<header class="hero" id="top">
+  <div class="col wide">
+    <p class="kicker">Лонгрид · Интернет-технологии · ЛР 3</p>
+    <h1>Пять эпох Сети</h1>
+    <p class="dek">История возникновения Интернета и основные этапы его развития — от военного заказа до сети, которой пользуются шесть миллиардов человек.</p>
+    <div class="byline"><span><b>Вамбуи Брайан Мухоро</b>, группа ИДМ-26-08</span><span>МГТУ «СТАНКИН», 09.04.04 «Программная инженерия»</span><span>Москва, 2026</span></div>
+
+    <figure id="fig1" style="margin-top:0">
+      <div class="band" id="band" role="group" aria-label="Этапы развития Интернета"></div>
+      <div class="band-detail" id="banddetail" aria-live="polite"></div>
+      <figcaption><b>Рисунок 1.</b> Основные этапы развития Интернета. Этапы выделены по тому, кто был главным пользователем сети. Нажмите на этап, чтобы прочитать о нём. Составлено автором по источникам [3; 4].</figcaption>
+    </figure>
+  </div>
+</header>
+
+<main class="col">
+
+<section id="intro">
+  <div class="stagecard"><span class="meta">Введение</span></div>
+  <h2>Почему важна история Сети</h2>
+  <button class="listen" type="button" data-read="intro">▶ Слушать раздел</button>
+  <div class="prose">
+  <p>Без Интернета сегодня трудно представить экономику, науку и работу государственных органов. Национальный стандарт ГОСТ Р 55387-2012 определяет Интернет как глобальное объединение компьютерных сетей, обменивающихся данными по стеку протоколов TCP/IP [1]. Путь к такому состоянию занял более шестидесяти лет — от первых теоретических работ по передаче данных до сети, аудитория которой, согласно Международному союзу электросвязи, к 2025 году достигла примерно 6 млрд человек [2].</p>
+  <p>Изучение истории сети имеет и практический смысл. Многие свойства современного Интернета — децентрализация, открытые стандарты, разделение функций между уровнями протоколов — были заложены ещё в ранний период. Без их понимания трудно объяснить, почему сеть устроена именно так [3].</p>
+  <p>Цель лонгрида — описать, как возник Интернет, и разделить его историю на основные этапы. Для этого решаются задачи:</p>
+  <ol class="tasks">
+    <li>выяснить, какие научные и технические идеи сделали возможным создание компьютерных сетей;</li>
+    <li>описать экспериментальный период существования сети ARPANET;</li>
+    <li>показать, как стек протоколов TCP/IP превратил разрозненные сети в Интернет;</li>
+    <li>рассмотреть появление Всемирной паутины и коммерциализацию сети;</li>
+    <li>охарактеризовать современный этап, включая развитие Интернета в России.</li>
+  </ol>
+  <p>Этапы здесь выделены по тому, кто был основным пользователем сети и для чего она применялась. На экспериментальном этапе сетью пользовались её разработчики, на академическом — научное сообщество, на коммерческом — бизнес и массовый пользователь, а на современном этапе сеть стала повседневной средой общения и работы [3; 4]. Материал подготовлен на основе реферата к лабораторной работе № 1.</p>
+  </div>
+
+  <nav class="toc" aria-label="Содержание лонгрида">
+    <h3>Содержание</h3>
+    <ol id="toclist"></ol>
+  </nav>
+
+  <figure id="overview">
+    <iframe class="video" src="https://rutube.ru/play/embed/e769e4ac2c13f1ef1037fa9bfa70be51" allow="clipboard-write; autoplay" allowfullscreen loading="lazy" title="Краткая история интернета: от ARPANET до Web 2.0"></iframe>
+    <figcaption><b>Видео 1.</b> «Краткая история интернета: от ARPANET до Web 2.0» — обзор всей истории сети за 19 минут. Источник: <a href="https://rutube.ru/video/e769e4ac2c13f1ef1037fa9bfa70be51/" target="_blank" rel="noopener">RuTube</a>.</figcaption>
+  </figure>
+</section>
+
+<section id="ch1" data-stage="1">
+  <div class="stagecard"><span class="no">1</span><span class="meta">1957–1968 · пользователи: военные и научные заказчики</span></div>
+  <h2>Научно-технические предпосылки появления Интернета</h2>
+  <button class="listen" type="button" data-read="ch1">▶ Слушать главу</button>
+  <div class="prose">
+  <h3 id="ch1-1">Исследовательские программы ARPA</h3>
+  <p>Толчком к созданию сети стал запуск первого советского искусственного спутника Земли в октябре 1957 года. Уже в 1958 году в США было создано агентство ARPA (впоследствии DARPA), которое должно было не допустить технологического отставания страны [8]. Среди направлений, которые финансировало агентство, оказалась и вычислительная техника.</p>
+  <p>Особое значение для этих работ имели идеи Джозефа Ликлайдера. В 1962 году он предложил концепцию «Галактической сети» — множества связанных компьютеров, с любого из которых можно обращаться к данным и программам на других машинах, — и в том же году возглавил компьютерное направление ARPA [3]. Его преемники продолжили поддерживать сетевые исследования. В итоге уже в середине 1960-х годов у будущей сети были заказчик, источник финансирования и научное сообщество, которому требовалось совместно использовать дорогие ЭВМ [4; 8].</p>
+
+  <h3 id="ch1-2">Коммутация каналов и коммутация пакетов</h3>
+  <p>Главной технической проблемой был выбор способа передачи данных. Телефонная сеть того времени работала по принципу коммутации каналов: на время разговора между абонентами создаётся выделенный канал, который остаётся занятым даже в паузах [6]. Для компьютеров такой подход неэффективен, поскольку они обмениваются данными неравномерно, короткими порциями.</p>
+  <p>Альтернативой стала коммутация пакетов. Данные разбиваются на небольшие блоки — пакеты, каждый из которых снабжается адресом и передаётся по сети независимо от других. Общие линии связи при этом поочерёдно используются пакетами разных пользователей [6; 7]. Попробуйте оба способа на схеме ниже, в том числе с обрывом линии.</p>
+  </div>
+
+  <figure id="fig2">
+    <div class="seg" role="group" aria-label="Способ передачи">
+      <button type="button" data-mode="circuit" aria-pressed="false">Коммутация каналов</button>
+      <button type="button" data-mode="packet" aria-pressed="true">Коммутация пакетов</button>
+    </div>
+    <div class="svgwrap"><svg id="net" viewBox="0 0 680 300" role="img" aria-label="Сеть из семи узлов: передача данных от A к B"></svg></div>
+    <div class="ctrl">
+      <button class="btn" type="button" id="send">Отправить сообщение</button>
+      <button class="btn ghost" type="button" id="cut" aria-pressed="false">Оборвать линию R1–R4</button>
+    </div>
+    <div class="status" id="netstatus" aria-live="polite">Выберите способ передачи и нажмите «Отправить сообщение».</div>
+    <figcaption><b>Рисунок 2.</b> Коммутация каналов и коммутация пакетов. При коммутации каналов сообщение идёт по одному заранее занятому пути; пакеты выбирают маршрут сами и обходят повреждённую линию. Составлено автором по источникам [6; 9].</figcaption>
+  </figure>
+
+  <div class="prose">
+  <p>Теоретические основы этого подхода независимо друг от друга разработали три исследователя. Леонард Клайнрок в 1961 году опубликовал первую статью, а в 1964 году — первую книгу по теории пакетной передачи [3]. Сотрудник корпорации RAND Пол Бэрен в 1964 году описал цифровую сеть с избыточными узлами и линиями, где каждый узел сам выбирает маршрут без центрального управления, поэтому сеть сохраняет работоспособность при повреждении части элементов [9]. Дональд Дэвис из Национальной физической лаборатории Великобритании пришёл к похожим выводам и ввёл в употребление сам термин «пакет» [8].</p>
+  <p>Практическую проверку идеи соединения удалённых машин провели в 1965 году Лоуренс Робертс и Томас Меррилл: они связали массачусетский компьютер TX-2 и калифорнийский Q-32 через коммутируемую телефонную линию. Машины смогли работать вместе, однако эксперимент выявил главный недостаток телефонной связи — канал, выделенный на всё время сеанса, плохо подходит для обмена данными между компьютерами [3; 4]. Поэтому ставка на коммутацию пакетов была сделана ещё до того, как началось строительство первой сети.</p>
+  </div>
+</section>
+
+<section id="ch2" data-stage="2">
+  <div class="stagecard"><span class="no">2</span><span class="meta">1969–1982 · пользователи: разработчики сети</span></div>
+  <h2>Экспериментальный этап: сеть ARPANET</h2>
+  <button class="listen" type="button" data-read="ch2">▶ Слушать главу</button>
+  <div class="prose">
+  <h3 id="ch2-1">Создание сети и первые узлы</h3>
+  <p>Робертс перешёл в ARPA на исходе 1966 года, а в 1967 году предложил проект сети ARPANET [3]. Сеть должна была строиться на специальных узловых компьютерах — интерфейсных процессорах сообщений (IMP): каждый из них получал данные от своего хоста, разбивал их на пакеты и передавал соседним IMP по выделенным каналам. Разработку этих устройств в 1968 году поручили фирме BBN (Bolt Beranek and Newman) [3; 8].</p>
+  </div>
+
+  <figure class="photo">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Interface_Message_Processor_Front_Panel.jpg/1280px-Interface_Message_Processor_Front_Panel.jpg" alt="Передняя панель интерфейсного процессора сообщений IMP с переключателями и индикаторами" loading="lazy" width="1280" height="856">
+    <figcaption><b>Фото 1.</b> Передняя панель интерфейсного процессора сообщений (IMP) — узлового компьютера сети ARPANET. Фото: FastLizard4, <a href="https://commons.wikimedia.org/wiki/File:Interface_Message_Processor_Front_Panel.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>, лицензия CC BY-SA 3.0.</figcaption>
+  </figure>
+
+  <div class="prose">
+  <p>Первый IMP установили в Калифорнийском университете в Лос-Анджелесе в сентябре 1969 года, второй — в Стэнфордском исследовательском институте. В октябре между этими узлами было передано первое сообщение, а к концу года сеть объединяла четыре узла: к ней подключились также Калифорнийский университет в Санта-Барбаре и Университет Юты [3; 4].</p>
+  <p>С этого момента начался экспериментальный этап. Сеть служила прежде всего полигоном для отработки самой технологии: разработчики проверяли работу пакетной передачи, искали ошибки в протоколах и измеряли характеристики сети.</p>
+
+  <h3 id="ch2-2">Протокол NCP, документы RFC и первые сервисы</h3>
+  <p>Параллельно с оборудованием разрабатывались правила, по которым компьютеры должны были взаимодействовать. Первая заметка серии RFC (Request for Comments) появилась в апреле 1969 года [10]. Название серии — «запрос комментариев» — подчёркивало, что предложения выносятся на обсуждение коллег, а не утверждаются начальством. К декабрю 1970 года участники Network Working Group во главе со Стивом Крокером подготовили первый протокол связи хостов — NCP [4].</p>
+  </div>
+
+  <details class="aside">
+    <summary>Что такое RFC и почему серия живёт до сих пор</summary>
+    <div>RFC — это пронумерованные документы, в которых публикуются описания протоколов и предложения по их изменению. Первым был RFC 1 «Host Software» (1969). Серия не закрылась: в ней вышли спецификации IP (RFC 791), TCP (RFC 793) и DNS (RFC 1034), а сегодня номера RFC перевалили за девять тысяч. Любой документ можно открыть на сайте <a href="https://www.rfc-editor.org/rfc/rfc1" target="_blank" rel="noopener">rfc-editor.org</a>.</div>
+  </details>
+
+  <div class="prose">
+  <p>Самым популярным сервисом ARPANET быстро стала электронная почта, программу для которой в 1972 году написал Рэй Томлинсон. Осенью 1972 года Роберт Кан показал работу сети широкой публике на Международной конференции по компьютерной связи (ICCC) [3]. Кроме обмена письмами, сеть использовали для работы на удалённых компьютерах и передачи файлов.</p>
+  <p>В 1970-е годы сеть постепенно расширялась, однако оставалась инструментом узкого круга университетов и исследовательских центров, связанных с заказами ARPA [8]. Именно на этом этапе сложилась культура открытого обсуждения стандартов, которая впоследствии позволила Интернету развиваться без единого владельца.</p>
+  </div>
+</section>
+
+<section id="ch3" data-stage="3">
+  <div class="stagecard"><span class="no">3</span><span class="meta">1983–1994 · пользователи: научное сообщество</span></div>
+  <h2>Академический этап: Интернет как «сеть сетей»</h2>
+  <button class="listen" type="button" data-read="ch3">▶ Слушать главу</button>
+  <div class="prose">
+  <h3 id="ch3-1">Открытая архитектура и стек протоколов TCP/IP</h3>
+  <p>Переход к академическому этапу подготовили работы, начатые ещё в 1970-е годы. Кроме ARPANET, тогда появились пакетная радиосеть и спутниковая сеть, построенные по другим техническим принципам. Роберт Кан поставил задачу соединить такие сети, не меняя их внутреннего устройства. Этот подход получил название открытой сетевой архитектуры, а сама задача — межсетевого взаимодействия (internetting) [3].</p>
+  <p>Для её решения Кан и Винтон Серф в 1974 году предложили протокол TCP [11]. Позднее его разделили на две части: протокол IP отвечает за адресацию и доставку отдельных пакетов между сетями, а TCP — за надёжную передачу данных между конечными узлами [3]. Так сложился стек протоколов, в котором каждый уровень решает свою задачу и пользуется услугами нижележащего уровня.</p>
+  </div>
+
+  <figure id="fig3">
+    <div class="stack">
+      <div class="layers" id="layers" role="group" aria-label="Уровни стека TCP/IP"></div>
+      <div class="layerinfo" id="layerinfo" aria-live="polite"></div>
+    </div>
+    <div class="ctrl">
+      <button class="btn" type="button" id="encap">Показать инкапсуляцию</button>
+      <span class="status" id="encapstatus" style="margin:0;min-height:0"></span>
+    </div>
+    <div class="pkt" id="pkt" aria-live="polite"></div>
+    <figcaption><b>Рисунок 3.</b> Уровни стека протоколов TCP/IP. Нажмите на уровень, чтобы увидеть его задачи и протоколы; кнопка «Показать инкапсуляцию» показывает, как каждый уровень добавляет к данным свой заголовок. Составлено автором по источникам [6; 7].</figcaption>
+  </figure>
+
+  <div class="prose">
+  <p>Разделение функций себя оправдало: IP не привязан ни к физической среде, ни к конкретным приложениям, поэтому в сеть можно добавлять новые технологии передачи и новые сервисы, не меняя её основы. В 1981 году вышли итоговые спецификации протоколов IP (RFC 791) и TCP (RFC 793) [12; 13], а с 1 января 1983 года ARPANET целиком работала на TCP/IP [14]. Этот день нередко называют днём рождения Интернета: с него сеть действует как единое объединение независимых сетей.</p>
+  <h3 id="ch3-2">Система доменных имён и сеть NSFNET</h3>
+  <p>Рост числа узлов потребовал удобной системы именования. Вместо единого файла с именами всех компьютеров была создана распределённая система доменных имён DNS, описанная в RFC 1034 [15]. Она позволила передать управление именами самим организациям и стала одним из условий дальнейшего роста сети.</p>
+  <p>В середине 1980-х годов Национальный научный фонд США (NSF) создал магистральную сеть NSFNET, к которой подключались университеты и суперкомпьютерные центры; обязательным условием подключения было использование TCP/IP [3]. Интернет стал рабочим инструментом всего научного сообщества, а ARPANET, выполнив свою задачу, прекратила работу в 1990 году [3].</p>
+  <p>Характерной чертой академического этапа было ограничение на коммерческое использование магистрали: сеть финансировалась государством и предназначалась для науки и образования [8]. К началу 1990-х годов это ограничение стало сдерживать развитие сети, поскольку интерес к ней проявляли уже не только учёные, но и компании.</p>
+  </div>
+</section>
+
+<section id="ch4" data-stage="4">
+  <div class="stagecard"><span class="no">4</span><span class="meta">1995–2004 · пользователи: бизнес и массовый пользователь</span></div>
+  <h2>Коммерческий этап и Всемирная паутина</h2>
+  <button class="listen" type="button" data-read="ch4">▶ Слушать главу</button>
+  <div class="prose">
+  <h3 id="ch4-1">Создание Всемирной паутины</h3>
+  <p>Массовым Интернет сделала Всемирная паутина, хотя её идея возникла ещё на академическом этапе. Сотрудник CERN Тим Бернерс-Ли в марте 1989 года описал систему управления информацией на основе гипертекста [16]. Документы на разных компьютерах в ней связаны ссылками, и пользователь переходит от одного к другому, не думая о том, на каком сервере хранится нужный текст [5].</p>
+  </div>
+
+  <figure class="photo">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/First_Web_Server.jpg/1280px-First_Web_Server.jpg" alt="Компьютер NeXT, на котором в CERN работал первый веб-сервер" loading="lazy" width="1280" height="960">
+    <figcaption><b>Фото 2.</b> Компьютер NeXT, служивший первым веб-сервером в CERN; сейчас он хранится в музее. Фото: Coolcaesar, <a href="https://commons.wikimedia.org/wiki/File:First_Web_Server.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>, лицензия CC BY-SA 3.0.</figcaption>
+  </figure>
+
+  <div class="prose">
+  <p>Первые веб-сервер и браузер были запущены в CERN к концу 1990 года. О проекте Бернерс-Ли сообщил в сетевых конференциях в августе 1991 года, а 30 апреля 1993 года CERN сделал программный код WWW свободным, без лицензионных платежей [17]. Основу паутины составили три технологии: язык разметки HTML, протокол HTTP и адреса URL [4]. Графический браузер Mosaic, выпущенный в 1993 году, открыл веб для пользователей без технической подготовки, а в 1994 году появился Консорциум Всемирной паутины (W3C), который занялся стандартами веба [17].</p>
+  <h3 id="ch4-2">Коммерциализация сети</h3>
+  <p>В 1995 году магистраль NSFNET была закрыта, и передача трафика перешла к коммерческим провайдерам [3]. С этого времени Интернет развивался как рынок: широкое распространение получили браузеры, поисковые системы, интернет-магазины и платёжные сервисы [6]. Сеть стала доступна домашним пользователям: сначала через модемы и телефонные линии, а затем по технологиям широкополосного доступа [7].</p>
+  <p>Коммерциализация изменила и порядок финансирования сети. Если раньше инфраструктуру оплачивали государственные агентства, то теперь её развитие определялось спросом пользователей и конкуренцией провайдеров [8]. При этом технические стандарты по-прежнему разрабатывались открыто, что не позволило отдельным компаниям разделить Интернет на несовместимые части.</p>
+  <div class="note">В середине 2000-х годов поменялся и характер веб-сайтов. Тим О’Рейли назвал новый этап Web 2.0: пользователи стали не только читать страницы, но и сами создавать содержание в блогах, вики и социальных сетях [18].</div>
+  <p>Этим завершился переход Интернета от сети для специалистов к общедоступной среде.</p>
+  </div>
+</section>
+
+<section id="ch5" data-stage="5">
+  <div class="stagecard"><span class="no">5</span><span class="meta">с 2005 года · пользователи: всё общество</span></div>
+  <h2>Современный этап и развитие Интернета в России</h2>
+  <button class="listen" type="button" data-read="ch5">▶ Слушать главу</button>
+  <div class="prose">
+  <h3 id="ch5-1">Мобильный и облачный Интернет</h3>
+  <p>Современный этап начался тогда, когда широкополосный доступ стал обычным для домашних пользователей, а к сети стали массово подключаться мобильные устройства. С появлением смартфонов и развитием сотовых сетей третьего, четвёртого и пятого поколений выход в Интернет перестал быть привязан к рабочему месту или квартире [6]. Согласно отчёту МСЭ за 2025 год, в сети находится почти три четверти населения Земли, а мобильная широкополосная связь покрывает практически всю населённую территорию; при этом около 2,2 млрд человек по-прежнему не пользуются Интернетом [2].</p>
+  </div>
+
+  <figure>
+    <iframe class="video vert" src="https://rutube.ru/play/embed/9d9082049a7b02dbb1deb1fce6891f2d" allow="clipboard-write; autoplay" allowfullscreen loading="lazy" title="История мобильного интернета"></iframe>
+    <figcaption><b>Видео 2.</b> «История мобильного интернета» — короткий ролик (1 мин 19 с). Источник: <a href="https://rutube.ru/video/9d9082049a7b02dbb1deb1fce6891f2d/" target="_blank" rel="noopener">RuTube</a>.</figcaption>
+  </figure>
+
+  <div class="prose">
+  <p>Второй особенностью этапа стали облачные сервисы. Данные и программы всё чаще хранятся не на компьютере пользователя, а на серверах центров обработки данных, и обращение к ним идёт через браузер или мобильное приложение [6; 7]. К сети подключаются уже не только люди, но и устройства: датчики, камеры, бытовая техника и промышленное оборудование. Такой Интернет вещей резко увеличил число узлов в сети.</p>
+  <p>Рост числа устройств обострил проблему адресации. Протокол IPv4 использует 32-битные адреса, то есть позволяет различить около 4,3 млрд узлов [12], и для современной сети этого оказалось недостаточно. Поэтому постепенно внедряется протокол IPv6, в котором длина адреса увеличена до 128 бит [19]. Переход идёт медленно, потому что обе версии протокола приходится поддерживать одновременно.</p>
+
+  <h3 id="ch5-2">Развитие Интернета в России</h3>
+  <p>Отечественная история Интернета начинается с 1990 года, когда в Институте атомной энергии имени И. В. Курчатова заработала сеть «Релком». 28 августа 1990 года она впервые связалась с зарубежным компьютером — в Хельсинкском университете, а 19 сентября того же года «Релком» вместе с кооперативом «Демос» зарегистрировал для СССР домен верхнего уровня .su [20].</p>
+  <p>7 апреля 1994 года Российская Федерация получила национальный домен .RU, зарегистрированный международным сетевым центром InterNIC [21]. Эта дата считается днём рождения Рунета. В мае 2010 года заработали первые адреса в кириллическом домене .РФ, а 11 ноября 2010 года регистрация в нём стала доступна всем желающим [21]. В системе DNS кириллические имена хранятся в виде символов ASCII, в которые их переводит алгоритм Punycode [22]. Проверьте сами:</p>
+  </div>
+
+  <figure id="punyfig">
+    <div class="puny">
+      <label for="punyin" style="font:600 14px var(--head)">Введите адрес на кириллице</label>
+      <input id="punyin" type="text" value="москва.рф" autocomplete="off" spellcheck="false">
+      <div class="chips" aria-label="Примеры">
+        <button type="button">москва.рф</button><button type="button">станкин.рф</button><button type="button">пример.рф</button><button type="button">президент.рф</button>
+      </div>
+      <output id="punyout" for="punyin" aria-live="polite"></output>
+    </div>
+    <figcaption><b>Интерактив.</b> Так браузер переводит кириллический домен в форму, понятную DNS. Расчёт выполняет сам браузер по алгоритму Punycode [22].</figcaption>
+  </figure>
+
+  <div class="prose">
+  <p>По данным Всемирного банка, массовым Интернет в России стал именно на современном этапе: в 2000 году сетью пользовались около 2 % населения, около 2010 года — уже половина, а к 2024 году — более 94 % [23].</p>
+  </div>
+
+  <figure id="fig4">
+    <div class="chart" id="chart" role="group" aria-label="Доля пользователей Интернета в России, процент населения"></div>
+    <div class="years" id="years" aria-hidden="true"></div>
+    <div class="chartnote" id="chartnote" aria-live="polite">Нажмите на столбец, чтобы увидеть комментарий к году.</div>
+    <figcaption><b>Рисунок 4.</b> Доля пользователей Интернета в России, % населения. По данным Всемирного банка [23].</figcaption>
+  </figure>
+
+  <div class="prose">
+  <p>Сейчас в зоне .RU насчитывается свыше 6 млн доменов [21]. Интернет в России стал такой же частью повседневной жизни, как и в других странах: через него получают образование, оплачивают покупки и обращаются за государственными услугами.</p>
+  </div>
+</section>
+
+<section id="conclusion">
+  <div class="stagecard"><span class="meta">Выводы</span></div>
+  <h2>Что объединяет пять эпох</h2>
+  <button class="listen" type="button" data-read="conclusion">▶ Слушать выводы</button>
+  <div class="prose">
+  <p>История Интернета разделена здесь на пять этапов по тому, кто был основным пользователем сети.</p>
+  <p>Предпосылки появления сети сложились в 1957–1968 годах: было создано агентство ARPA с программой исследований в области вычислительной техники, а работы Клайнрока, Бэрена и Дэвиса обосновали коммутацию пакетов. На экспериментальном этапе (1969–1982) сеть ARPANET подтвердила работоспособность этой идеи, появились документы RFC, протокол NCP и электронная почта.</p>
+  <p>На академическом этапе (1983–1994) переход на стек TCP/IP объединил разнородные сети в Интернет, а система DNS и магистраль NSFNET обеспечили его рост в научной среде. Коммерческий этап (1995–2004) связан с распространением Всемирной паутины, закрытием NSFNET и приходом частных провайдеров. Современный этап отличается мобильным и облачным доступом, Интернетом вещей и переходом на IPv6.</p>
+  <p>Развитие Интернета в России началось в 1990 году с сети «Релком» и домена .su, продолжилось регистрацией домена .RU в 1994 году и кириллического домена .РФ в 2010 году. Массовым Интернет в стране стал именно на современном этапе.</p>
+  <p>Основные принципы сети — коммутация пакетов, открытая архитектура и открытые стандарты — были заложены ещё на первых этапах и остаются основой Интернета и сегодня.</p>
+  </div>
+</section>
+
+<section id="game">
+  <div class="stagecard"><span class="meta">Проверьте себя</span></div>
+  <h2>Расставьте события по порядку</h2>
+  <p style="font:16px/1.5 var(--head);color:var(--muted)">Перемещайте события стрелками, чтобы самое раннее оказалось вверху, и нажмите «Проверить».</p>
+  <figure style="margin-top:8px">
+    <ol class="order" id="order"></ol>
+    <div class="ctrl">
+      <button class="btn" type="button" id="check">Проверить</button>
+      <button class="btn ghost" type="button" id="shuffle">Перемешать</button>
+    </div>
+    <div class="status" id="orderstatus" aria-live="polite"></div>
+  </figure>
+</section>
+
+<section id="links">
+  <div class="stagecard"><span class="meta">Ссылки на сторонние ресурсы</span></div>
+  <h2>Исследования, статьи и кейсы</h2>
+  <div class="res">
+    <div>
+      <h4>Исследования</h4>
+      <ul>
+        <li><a href="https://doi.org/10.1145/1629607.1629613" target="_blank" rel="noopener">A brief history of the Internet</a><small>Лейнер, Серф, Кан и др., ACM SIGCOMM, 2009</small></li>
+        <li><a href="https://www.rand.org/pubs/research_memoranda/RM3420.html" target="_blank" rel="noopener">On Distributed Communications</a><small>П. Бэрен, RAND, 1964: распределённая сеть</small></li>
+        <li><a href="https://data.worldbank.org/indicator/IT.NET.USER.ZS?locations=RU" target="_blank" rel="noopener">Individuals using the Internet — Russia</a><small>Всемирный банк: ряд данных для рисунка 4</small></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Экспертные статьи</h4>
+      <ul>
+        <li><a href="https://habr.com/ru/post/478496" target="_blank" rel="noopener">50 лет назад в комнате № 3420 родился интернет</a><small>Хабр, перевод статьи Fast Company, 2019</small></li>
+        <li><a href="https://home.cern/science/computing/birth-web/short-history-web" target="_blank" rel="noopener">A short history of the Web</a><small>CERN: как появилась Всемирная паутина</small></li>
+        <li><a href="https://www.w3.org/History/1989/proposal.html" target="_blank" rel="noopener">Information Management: A Proposal</a><small>Т. Бернерс-Ли, 1989</small></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Практические кейсы</h4>
+      <ul>
+        <li><a href="https://habr.com/ru/companies/ua-hosting/articles/470221/" target="_blank" rel="noopener">История рунета: Яндекс против Рамблера</a><small>Хабр, 2019: как менялся рынок поиска в России</small></li>
+        <li><a href="https://cctld.ru/domains/about/" target="_blank" rel="noopener">О доменах .RU и .РФ</a><small>Координационный центр: история и статистика доменов</small></li>
+        <li><a href="https://test-ipv6.com/" target="_blank" rel="noopener">Test your IPv6</a><small>Проверка, работает ли у вас IPv6</small></li>
+        <li><a href="https://www.rfc-editor.org/rfc/rfc1" target="_blank" rel="noopener">RFC 1. Host Software</a><small>Первый документ серии RFC, 1969</small></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="sources">
+  <div class="stagecard"><span class="meta">Список источников</span></div>
+  <h2>Источники</h2>
+  <ol class="src">
+    <li id="s1">ГОСТ Р 55387-2012. Качество услуги «Доступ в Интернет». Показатели качества. – Москва : Стандартинформ, 2019.</li>
+    <li id="s2">Measuring digital development: Facts and Figures 2025 / International Telecommunication Union. – Geneva : ITU, 2025. – <a href="https://www.itu.int/itu-d/reports/statistics/facts-figures-2025" target="_blank" rel="noopener">itu.int</a>.</li>
+    <li id="s3">Leiner, B. M. A brief history of the Internet / B. M. Leiner, V. G. Cerf, D. D. Clark [et al.] // ACM SIGCOMM Computer Communication Review. – 2009. – Vol. 39, № 5. – P. 22–31.</li>
+    <li id="s4">Снопок, К. А. Интернет-технологии. Тема 1. История возникновения Интернета и основные этапы его развития : материалы лекции. – Москва : МГТУ «СТАНКИН», 2026.</li>
+    <li id="s5">Berners-Lee, T. Weaving the Web / T. Berners-Lee, M. Fischetti. – San Francisco : HarperSanFrancisco, 1999. – 226 p.</li>
+    <li id="s6">Куроуз, Д. Компьютерные сети. Нисходящий подход / Д. Куроуз, К. Росс. – 6-е изд. – Москва : Эксмо, 2016. – 912 с.</li>
+    <li id="s7">Олифер, В. Г. Компьютерные сети. Принципы, технологии, протоколы / В. Г. Олифер, Н. А. Олифер. – Санкт-Петербург : Питер, 2020. – 1008 с.</li>
+    <li id="s8">Abbate, J. Inventing the Internet. – Cambridge (MA) : MIT Press, 1999. – 264 p.</li>
+    <li id="s9">Baran, P. On Distributed Communications: I. Introduction to Distributed Communications Networks : RM-3420-PR. – Santa Monica : RAND, 1964. – <a href="https://www.rand.org/pubs/research_memoranda/RM3420.html" target="_blank" rel="noopener">rand.org</a>.</li>
+    <li id="s10">Crocker, S. Host Software : RFC 1. – 1969. – <a href="https://www.rfc-editor.org/rfc/rfc1" target="_blank" rel="noopener">rfc-editor.org</a>.</li>
+    <li id="s11">Cerf, V. G. A protocol for packet network intercommunication / V. G. Cerf, R. E. Kahn // IEEE Transactions on Communications. – 1974. – Vol. 22, № 5. – P. 637–648.</li>
+    <li id="s12">Postel, J. Internet Protocol : RFC 791. – 1981. – <a href="https://www.rfc-editor.org/rfc/rfc791" target="_blank" rel="noopener">rfc-editor.org</a>.</li>
+    <li id="s13">Postel, J. Transmission Control Protocol : RFC 793. – 1981. – <a href="https://www.rfc-editor.org/rfc/rfc793" target="_blank" rel="noopener">rfc-editor.org</a>.</li>
+    <li id="s14">Postel, J. NCP/TCP Transition Plan : RFC 801. – 1981. – <a href="https://www.rfc-editor.org/rfc/rfc801" target="_blank" rel="noopener">rfc-editor.org</a>.</li>
+    <li id="s15">Mockapetris, P. Domain names – concepts and facilities : RFC 1034. – 1987. – <a href="https://www.rfc-editor.org/rfc/rfc1034" target="_blank" rel="noopener">rfc-editor.org</a>.</li>
+    <li id="s16">Berners-Lee, T. Information Management: A Proposal. – Geneva : CERN, 1989. – <a href="https://www.w3.org/History/1989/proposal.html" target="_blank" rel="noopener">w3.org</a>.</li>
+    <li id="s17">A short history of the Web / CERN. – <a href="https://home.cern/science/computing/birth-web/short-history-web" target="_blank" rel="noopener">home.cern</a>.</li>
+    <li id="s18">O’Reilly, T. What Is Web 2.0. – 2005. – <a href="https://www.oreilly.com/pub/a/web2/archive/what-is-web-20.html" target="_blank" rel="noopener">oreilly.com</a>.</li>
+    <li id="s19">Deering, S. Internet Protocol, Version 6 (IPv6) Specification : RFC 8200 / S. Deering, R. Hinden. – 2017. – <a href="https://www.rfc-editor.org/rfc/rfc8200" target="_blank" rel="noopener">rfc-editor.org</a>.</li>
+    <li id="s20">Релком // Знание.Вики. – <a href="https://znanierussia.ru/articles/Релком" target="_blank" rel="noopener">znanierussia.ru</a>.</li>
+    <li id="s21">О доменах .RU и .РФ / Координационный центр доменов .RU/.РФ. – <a href="https://cctld.ru/domains/about/" target="_blank" rel="noopener">cctld.ru</a>.</li>
+    <li id="s22">Costello, A. Punycode: A Bootstring encoding of Unicode for IDNA : RFC 3492. – 2003. – <a href="https://www.rfc-editor.org/rfc/rfc3492" target="_blank" rel="noopener">rfc-editor.org</a>.</li>
+    <li id="s23">Individuals using the Internet (% of population) – Russian Federation / The World Bank. – <a href="https://data.worldbank.org/indicator/IT.NET.USER.ZS?locations=RU" target="_blank" rel="noopener">data.worldbank.org</a>.</li>
+  </ol>
+</section>
+
+</main>
+
+<footer><div class="col">Вамбуи Брайан Мухоро · ИДМ-26-08 · МГТУ «СТАНКИН», 2026 · по материалам реферата к лабораторной работе № 1</div></footer>
+<a class="btn totop" id="totop" href="#top" hidden>↑ Наверх</a>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  /* citations -> anchors */
+  document.querySelectorAll('.prose p, .prose li, .note, figcaption').forEach(function(el){
+    el.innerHTML = el.innerHTML.replace(/\s?\[(\d+(?:; \d+)*)\]/g, function(m, l){
+      return '<sup class="c">[' + l.split('; ').map(function(n){ return '<a href="#s' + n + '">' + n + '</a>'; }).join(', ') + ']</sup>';
+    });
+  });
+
+  /* table of contents (built from headings) */
+  var parts = [['intro','Введение'],['ch1','1. Предпосылки (1957–1968)'],['ch2','2. Экспериментальный этап (1969–1982)'],['ch3','3. Академический этап (1983–1994)'],['ch4','4. Коммерческий этап (1995–2004)'],['ch5','5. Современный этап (с 2005)'],['conclusion','Выводы'],['game','Проверьте себя'],['links','Исследования, статьи и кейсы'],['sources','Источники']];
+  var html = parts.map(function(p){
+    var subs = [].slice.call(document.querySelectorAll('#' + p[0] + ' h3[id]')).map(function(h){ return '<li><a href="#' + h.id + '">' + esc(h.textContent) + '</a></li>'; }).join('');
+    return '<li><a href="#' + p[0] + '">' + p[1] + '</a>' + (subs ? '<ol>' + subs + '</ol>' : '') + '</li>';
+  }).join('');
+  $('toclist').innerHTML = html;
+  $('tocpop').innerHTML = '<ol>' + html + '</ol>';
+  $('tocbtn').addEventListener('click', function(){
+    var open = $('tocpop').hidden; $('tocpop').hidden = !open; this.setAttribute('aria-expanded', open);
+  });
+  $('tocpop').addEventListener('click', function(e){ if (e.target.tagName === 'A') { $('tocpop').hidden = true; $('tocbtn').setAttribute('aria-expanded', false); } });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') { $('tocpop').hidden = true; $('tocbtn').setAttribute('aria-expanded', false); } });
+
+  /* stage bar: progress per chapter */
+  var segs = [].slice.call(document.querySelectorAll('.stages a'));
+  function onScroll(){
+    var y = innerHeight * 0.35;
+    segs.forEach(function(a){
+      var s = $(a.dataset.ch).getBoundingClientRect();
+      var p = Math.max(0, Math.min(1, (y - s.top) / s.height));
+      a.querySelector('i').style.width = (p * 100) + '%';
+      a.classList.toggle('on', s.top < y && s.bottom > y);
+    });
+    $('totop').hidden = scrollY < 1000;
+  }
+  addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+  /* figure 1: stage band */
+  var ST = [
+    ['1957–1968','Предпосылки','военные и научные заказчики','Агентство ARPA финансирует вычислительную технику, Клайнрок, Бэрен и Дэвис обосновывают коммутацию пакетов.','ch1'],
+    ['1969–1982','Экспериментальный','разработчики сети','Сеть ARPANET объединяет первые узлы; появляются RFC, протокол NCP и электронная почта.','ch2'],
+    ['1983–1994','Академический','научное сообщество','Переход на TCP/IP 1 января 1983 года, система DNS и магистраль NSFNET.','ch3'],
+    ['1995–2004','Коммерческий','бизнес и массовый пользователь','Всемирная паутина, закрытие NSFNET, коммерческие провайдеры и Web 2.0.','ch4'],
+    ['с 2005','Современный','всё общество','Мобильный и облачный доступ, Интернет вещей, IPv6 и массовый Рунет.','ch5']
+  ];
+  $('band').innerHTML = ST.map(function(s, i){
+    return '<button type="button" aria-pressed="false" data-i="' + i + '"><span class="yr">' + s[0] + '</span><span class="nm">' + s[1] + '</span><span class="who">' + s[2] + '</span></button>';
+  }).join('');
+  function showStage(i){
+    [].forEach.call($('band').children, function(b, k){ b.setAttribute('aria-pressed', k === i); });
+    var s = ST[i];
+    $('banddetail').innerHTML = '<b>' + s[1] + (i ? ' этап' : '') + ', ' + s[0] + '.</b> Главные пользователи: ' + s[2] + '. ' + s[3] + ' <a href="#' + s[4] + '">Читать главу ' + (i + 1) + ' →</a>';
+  }
+  $('band').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b) showStage(+b.dataset.i); });
+  showStage(0);
+
+  /* figure 2: circuit vs packet switching */
+  var NS = 'http://www.w3.org/2000/svg', svg = $('net');
+  var N = {A:[50,150], R1:[200,70], R2:[200,230], R3:[350,150], R4:[500,70], R5:[500,230], B:[630,150]};
+  var L = [['A','R1'],['A','R2'],['R1','R3'],['R2','R3'],['R1','R4'],['R2','R5'],['R3','R4'],['R3','R5'],['R4','B'],['R5','B']];
+  var PATHS = [['A','R1','R4','B'],['A','R2','R5','B'],['A','R1','R3','R5','B'],['A','R2','R3','R4','B'],['A','R1','R3','R4','B'],['A','R2','R3','R5','B']];
+  var CIRCUIT = ['A','R1','R4','B'];
+  var mode = 'packet', cut = false, busy = false, lineEls = {}, AC = null;
+  function el(t, a, p){ var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); (p || svg).appendChild(e); return e; }
+  function key(a, b){ return [a, b].sort().join('-'); }
+  function draw(){
+    svg.innerHTML = '';
+    L.forEach(function(l){
+      var a = N[l[0]], b = N[l[1]], k = key(l[0], l[1]);
+      lineEls[k] = el('line', {x1:a[0], y1:a[1], x2:b[0], y2:b[1], stroke:'var(--line)', 'stroke-width':4, 'stroke-linecap':'round'});
+    });
+    if (cut) {
+      var a = N.R1, b = N.R4, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+      lineEls['R1-R4'].setAttribute('stroke', 'var(--bad)'); lineEls['R1-R4'].setAttribute('stroke-dasharray', '6 8');
+      el('text', {x:mx, y:my - 12, 'text-anchor':'middle', 'font-size':22, 'font-weight':800, fill:'var(--bad)'}).textContent = '✕';
+    }
+    Object.keys(N).forEach(function(n){
+      var p = N[n], end = n === 'A' || n === 'B';
+      el('circle', {cx:p[0], cy:p[1], r:end ? 26 : 20, fill:end ? 'var(--ink)' : 'var(--card)', stroke:'var(--ink)', 'stroke-width':2});
+      el('text', {x:p[0], y:p[1] + 5, 'text-anchor':'middle', 'font-size':14, 'font-weight':700, fill:end ? 'var(--paper)' : 'var(--ink)'}).textContent = n;
+    });
+    el('text', {x:50, y:200, 'text-anchor':'middle', 'font-size':12, fill:'var(--muted)'}).textContent = 'отправитель';
+    el('text', {x:630, y:200, 'text-anchor':'middle', 'font-size':12, fill:'var(--muted)'}).textContent = 'получатель';
+  }
+  function hl(path, color){ for (var i = 0; i < path.length - 1; i++) { var e = lineEls[key(path[i], path[i + 1])]; e.setAttribute('stroke', color); } }
+  function beep(f){
+    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0.06, AC.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + 0.12); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + 0.13); } catch (e) {}
+  }
+  function travel(path, label, delay, done, color){
+    var pts = path.map(function(n){ return N[n]; }), segL = [], tot = 0;
+    for (var i = 0; i < pts.length - 1; i++) { var d = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); segL.push(d); tot += d; }
+    var bw = String(label).length > 2 ? 64 : 28, g = el('g', {}), c = el('rect', {x:-bw / 2, y:-11, width:bw, height:22, rx:4, fill:color || 'var(--teal)'}, g), t = el('text', {y:5, 'text-anchor':'middle', 'font-size':12, 'font-weight':700, fill:'#fff'}, g);
+    t.textContent = label; g.setAttribute('transform', 'translate(' + pts[0][0] + ',' + pts[0][1] + ')');
+    var dur = reduce ? 1 : tot * 4.2, start = null;
+    setTimeout(function(){
+      function step(ts){
+        if (!start) start = ts;
+        var k = Math.min(1, (ts - start) / dur), dist = k * tot, i = 0;
+        while (i < segL.length - 1 && dist > segL[i]) { dist -= segL[i]; i++; }
+        var f = segL[i] ? Math.min(1, dist / segL[i]) : 1, x = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, y = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f;
+        g.setAttribute('transform', 'translate(' + x + ',' + y + ')');
+        if (k < 1) requestAnimationFrame(step); else { beep(660 + Math.random() * 300); setTimeout(function(){ g.remove(); }, 500); done && done(); }
+      }
+      requestAnimationFrame(step);
+    }, reduce ? 0 : delay);
+  }
+  function status(h){ $('netstatus').innerHTML = h; }
+  function send(){
+    if (busy) return; draw();
+    if (mode === 'circuit') {
+      if (cut) { hl(['A','R1','R4'], 'var(--bad)'); status('<span class="bad">Канал A–R1–R4–B разорван.</span> Пока линия не восстановлена, соединение установить нельзя: при коммутации каналов путь занимается целиком.'); return; }
+      busy = true; hl(CIRCUIT, 'var(--amber)');
+      status('Установлен канал <b>A–R1–R4–B</b>. Он занят на всё время сеанса, даже когда данные не передаются.');
+      travel(CIRCUIT, 'СООБЩ', 200, function(){ busy = false; status('Сообщение доставлено одним куском по каналу <b>A–R1–R4–B</b>. Остальные линии простаивали, а этот канал был занят целиком.'); }, 'var(--amber)');
+      return;
+    }
+    busy = true;
+    var ok = PATHS.filter(function(p){ return !cut || p.join('-').indexOf('R1-R4') < 0; }), got = 0, used = {};
+    status('Сообщение разделено на 5 пакетов. Каждый узел сам выбирает следующий участок маршрута' + (cut ? ', обходя оборванную линию R1–R4.' : '.'));
+    for (var i = 1; i <= 5; i++) {
+      (function(i){
+        var p = ok[Math.floor(Math.random() * ok.length)]; used[p.join('–')] = 1; hl(p, 'var(--teal)');
+        travel(p, i, (i - 1) * 380, function(){
+          got++;
+          if (got === 5) { busy = false; status('Все 5 пакетов дошли до B (маршрутов использовано: ' + Object.keys(used).length + ') и собраны в исходное сообщение.' + (cut ? ' Обрыв линии не помешал передаче.' : '')); }
+        });
+      })(i);
+    }
+  }
+  [].forEach.call(document.querySelectorAll('[data-mode]'), function(b){
+    b.addEventListener('click', function(){ if (busy) return; mode = b.dataset.mode; [].forEach.call(document.querySelectorAll('[data-mode]'), function(x){ x.setAttribute('aria-pressed', x === b); }); draw(); status(mode === 'circuit' ? 'Режим: коммутация каналов. Перед передачей занимается один путь от A до B.' : 'Режим: коммутация пакетов. Пакеты идут независимо друг от друга.'); });
+  });
+  $('send').addEventListener('click', send);
+  $('cut').addEventListener('click', function(){ if (busy) return; cut = !cut; this.setAttribute('aria-pressed', cut); this.textContent = cut ? 'Восстановить линию R1–R4' : 'Оборвать линию R1–R4'; draw(); status(cut ? '<span class="bad">Линия R1–R4 оборвана.</span> Попробуйте отправить сообщение в обоих режимах.' : 'Линия восстановлена.'); });
+  draw();
+
+  /* figure 3: TCP/IP layers */
+  var LY = [
+    ['Прикладной','HTTP, SMTP, DNS, FTP','Здесь работают программы пользователя: браузер, почта, мессенджеры. Уровень определяет, какие сообщения и в каком формате передаются.'],
+    ['Транспортный','TCP, UDP','Доставляет данные от программы на одном компьютере к программе на другом. TCP следит, чтобы ничего не потерялось и пришло по порядку; UDP передаёт быстрее, но без гарантий.'],
+    ['Межсетевой','IP','Отвечает за адресацию и доставку отдельных пакетов между сетями. Не зависит ни от приложений, ни от физической среды: на этом и держится «сеть сетей».'],
+    ['Сетевого доступа','Ethernet, Wi-Fi, LTE','Передаёт кадры внутри одной конкретной сети: по кабелю, радиоканалу или оптике.']
+  ];
+  $('layers').innerHTML = LY.map(function(l, i){ return '<button type="button" aria-pressed="false" data-i="' + i + '">' + l[0] + '<span>' + l[1] + '</span></button>'; }).join('');
+  function showLayer(i){
+    [].forEach.call($('layers').children, function(b, k){ b.setAttribute('aria-pressed', k === i); });
+    $('layerinfo').innerHTML = '<h4>' + (4 - i) + '. ' + LY[i][0] + ' уровень</h4><p style="margin:0 0 6px;font-family:var(--mono);font-size:13px">' + LY[i][1] + '</p><p style="margin:0">' + LY[i][2] + '</p>';
+  }
+  $('layers').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b) showLayer(+b.dataset.i); });
+  showLayer(2);
+  var ENC = [
+    ['<span class="d">Данные: GET /index.html</span>', 'Прикладной уровень формирует запрос.'],
+    ['<span class="t">TCP</span><span class="d">Данные</span>', 'TCP добавляет порты и номер в последовательности.'],
+    ['<span class="i">IP</span><span class="t">TCP</span><span class="d">Данные</span>', 'IP добавляет адреса отправителя и получателя.'],
+    ['<span class="e">Ethernet</span><span class="i">IP</span><span class="t">TCP</span><span class="d">Данные</span><span class="e">CRC</span>', 'Канальный уровень упаковывает всё в кадр для передачи по кабелю.']
+  ];
+  var es = -1, et = null;
+  $('encap').addEventListener('click', function(){
+    clearTimeout(et); es = -1;
+    (function next(){ es++; $('pkt').innerHTML = ENC[es][0]; $('encapstatus').textContent = 'Шаг ' + (es + 1) + ' из 4. ' + ENC[es][1]; showLayer(es === 0 ? 0 : es === 1 ? 1 : es === 2 ? 2 : 3); if (es < 3) et = setTimeout(next, reduce ? 0 : 1300); })();
+  });
+  $('pkt').innerHTML = ENC[3][0]; $('encapstatus').textContent = 'Так выглядит кадр, готовый к отправке.';
+
+  /* punycode */
+  function puny(){
+    var v = $('punyin').value.trim().toLowerCase();
+    if (!v) { $('punyout').textContent = ''; return; }
+    try { var h = new URL('http://' + v).hostname; $('punyout').textContent = v + '  →  ' + h; }
+    catch (e) { $('punyout').textContent = 'Недопустимое имя домена'; }
+  }
+  $('punyin').addEventListener('input', puny);
+  document.querySelectorAll('.chips button').forEach(function(b){ b.addEventListener('click', function(){ $('punyin').value = b.textContent; puny(); }); });
+  puny();
+
+  /* figure 4: chart */
+  var CD = [[2000,2.0,'Сеть — удел учёных и первых провайдеров.'],[2005,15.2,'Распространяется домашний доступ через модемы и ADSL.'],[2010,49.0,'Сетью пользуется уже половина населения; открыта регистрация в домене .РФ.'],[2015,70.1,'Смартфоны и мобильный Интернет становятся массовыми.'],[2020,85.0,'Пандемия переводит учёбу и работу в сеть.'],[2024,94.4,'В сети почти все жители страны.']];
+  $('chart').innerHTML = CD.map(function(d, i){ return '<button type="button" aria-pressed="false" data-i="' + i + '" aria-label="' + d[0] + ': ' + String(d[1]).replace('.', ',') + ' %"><span class="v">' + d[1].toFixed(1).replace('.', ',') + ' %</span><span class="b" style="height:' + d[1] + '%"></span></button>'; }).join('');
+  $('years').innerHTML = CD.map(function(d){ return '<span>' + d[0] + '</span>'; }).join('');
+  $('chart').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    [].forEach.call($('chart').children, function(x){ x.setAttribute('aria-pressed', x === b); });
+    var d = CD[+b.dataset.i]; $('chartnote').innerHTML = '<b>' + d[0] + ' год — ' + d[1].toFixed(1).replace('.', ',') + ' %.</b> ' + d[2];
+  });
+
+  /* audio: read a chapter aloud */
+  var canSpeak = 'speechSynthesis' in window && window.SpeechSynthesisUtterance;
+  var speaking = null;
+  document.querySelectorAll('.listen').forEach(function(b){
+    if (!canSpeak) { b.hidden = true; return; }
+    var label = b.textContent;
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', function(){
+      var was = speaking === b;
+      speechSynthesis.cancel();
+      document.querySelectorAll('.listen').forEach(function(x){ x.setAttribute('aria-pressed', 'false'); x.textContent = x.dataset.label || x.textContent; });
+      speaking = null;
+      if (was) return;
+      b.dataset.label = label;
+      var sec = $(b.dataset.read), txt = [].slice.call(sec.querySelectorAll('.prose h3, .prose p, .prose li, .note')).map(function(n){ return n.innerText; }).join('. ').replace(/\[[\d,; ]+\]/g, '');
+      var u = new SpeechSynthesisUtterance(txt); u.lang = 'ru-RU'; u.rate = 1;
+      var ru = speechSynthesis.getVoices().filter(function(v){ return /^ru/i.test(v.lang); })[0]; if (ru) u.voice = ru;
+      u.onend = u.onerror = function(){ if (speaking === b) { b.setAttribute('aria-pressed', 'false'); b.textContent = label; speaking = null; } };
+      speaking = b; b.setAttribute('aria-pressed', 'true'); b.textContent = '■ Остановить';
+      speechSynthesis.speak(u);
+    });
+  });
+
+  /* ordering game */
+  var EV = [[1957,'Запуск первого искусственного спутника Земли'],[1969,'Первое сообщение между UCLA и SRI'],[1974,'Статья Серфа и Кана о протоколе TCP'],[1983,'ARPANET переходит на TCP/IP'],[1994,'Россия получает домен .RU'],[1995,'Закрытие магистрали NSFNET'],[2010,'Регистрация в домене .РФ открыта для всех']];
+  var cur = [];
+  function render(){
+    $('order').innerHTML = cur.map(function(e, i){ return '<li><span>' + e[1] + '</span><em hidden>' + e[0] + '</em><button type="button" data-u="' + i + '" aria-label="Выше">↑</button><button type="button" data-d="' + i + '" aria-label="Ниже">↓</button></li>'; }).join('');
+    $('orderstatus').textContent = '';
+  }
+  function shuffle(){ cur = EV.slice(); do { for (var i = cur.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = cur[i]; cur[i] = cur[j]; cur[j] = t; } } while (cur.every(function(e, i){ return e === EV[i]; })); render(); }
+  $('order').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    var i = b.dataset.u !== undefined ? +b.dataset.u : +b.dataset.d, j = b.dataset.u !== undefined ? i - 1 : i + 1;
+    if (j < 0 || j >= cur.length) return; var t = cur[i]; cur[i] = cur[j]; cur[j] = t; render();
+    var btn = $('order').children[j].querySelector(b.dataset.u !== undefined ? '[data-u]' : '[data-d]'); btn && btn.focus();
+  });
+  $('check').addEventListener('click', function(){
+    var right = 0;
+    [].forEach.call($('order').children, function(li, i){ var ok = cur[i] === EV[i]; if (ok) right++; li.classList.toggle('ok', ok); li.classList.toggle('no', !ok); li.querySelector('em').hidden = false; });
+    $('orderstatus').innerHTML = right === EV.length ? '<b>Всё верно!</b> Хронология восстановлена полностью.' : 'На своём месте <b>' + right + ' из ' + EV.length + '</b>. Годы подсказаны справа — попробуйте ещё раз.';
+  });
+  $('shuffle').addEventListener('click', shuffle);
+  shuffle();
+})();
+</script>
+</body>
+</html>
